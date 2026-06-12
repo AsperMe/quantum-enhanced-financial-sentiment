@@ -39,6 +39,16 @@ minor_project/
 - Local cost function (per-qubit PauliZ) — barren plateau resistant
 - Only **419 trainable parameters** — achieves 78.96% accuracy
 
+## Datasets
+
+The final dataset is a merged, deduplicated collection of the following sources (yielding ~34.3k unique headlines):
+
+1. **Twitter Financial News Sentiment** — [zeroshot/twitter-financial-news-sentiment](https://huggingface.co/datasets/zeroshot/twitter-financial-news-sentiment)
+2. **FinGPT Sentiment Classification** — [FinGPT/fingpt-sentiment-cls](https://huggingface.co/datasets/FinGPT/fingpt-sentiment-cls)
+3. **Financial PhraseBank** — [takala/financial_phrasebank](https://huggingface.co/datasets/takala/financial_phrasebank)
+4. **Kaggle Financial Sentiment** — [Sentiment Analysis for Financial News](https://www.kaggle.com/datasets/ankurzing/sentiment-analysis-for-financial-news)
+5. **Local NewsAPI Classified** — Self-collected headlines classified using custom parameters.
+
 ## Setup
 
 ```bash

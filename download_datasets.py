@@ -5,9 +5,11 @@ Downloads and merges 3 large-scale financial sentiment datasets from HuggingFace
 with the existing local data. Produces a clean merged CSV for retraining all models.
 
 Datasets:
-  1. zeroshot/twitter-financial-news-sentiment  (~12K, MIT)
-  2. FinGPT/fingpt-sentiment-cls                (~20-50K, MIT)
-  3. takala/financial_phrasebank                (~4.8K, CC-BY-NC)
+  1. Twitter Financial News Sentiment: https://huggingface.co/datasets/zeroshot/twitter-financial-news-sentiment (~12K, MIT)
+  2. FinGPT Sentiment Classification: https://huggingface.co/datasets/FinGPT/fingpt-sentiment-cls (~20-50K, MIT)
+  3. Financial Phrasebank: https://huggingface.co/datasets/takala/financial_phrasebank (~4.8K, CC-BY-NC)
+  4. Kaggle Financial Sentiment: https://www.kaggle.com/datasets/ankurzing/sentiment-analysis-for-financial-news (~4.8K)
+  5. NewsAPI Classified: Self-collected and labeled headlines via NewsAPI.
 
 Output: data/merged_financial_data_v2.csv  (columns: sentiment, text)
 """
