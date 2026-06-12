@@ -18,7 +18,7 @@ import os
 import pandas as pd
 from datasets import load_dataset
 
-# ─── Paths ───────────────────────────────────────────────────────────────────
+# Paths
 DATA_DIR   = "data"
 ORIG_CSV   = os.path.join(DATA_DIR, "financial_news.csv")
 NEWS_CSV   = os.path.join(DATA_DIR, "newsapi_classified.csv")
@@ -26,27 +26,24 @@ OUTPUT_CSV = os.path.join(DATA_DIR, "merged_financial_data_v2.csv")
 
 os.makedirs(DATA_DIR, exist_ok=True)
 
-# ─── Label normalisation ──────────────────────────────────────────────────────
+# Label normalisation
 VALID_LABELS = {"positive", "neutral", "negative"}
 
 def normalise_label(raw) -> str | None:
     """Map any raw label string/int to positive/neutral/negative, or None."""
     if isinstance(raw, int):
-        # Financial PhraseBank: 0=negative, 1=neutral, 2=positive
         return {0: "negative", 1: "neutral", 2: "positive"}.get(raw)
     s = str(raw).strip().lower()
     if s in VALID_LABELS:
         return s
-    # Twitter FinNews: "bearish"→negative, "bullish"→positive
     if s in ("bearish", "bear"):  return "negative"
     if s in ("bullish", "bull"):  return "positive"
-    # FinGPT might say "mildly positive" etc.
     if "positive" in s: return "positive"
     if "negative" in s: return "negative"
     if "neutral"  in s: return "neutral"
     return None
 
-# ─── 1. Existing local data ───────────────────────────────────────────────────
+# 1. Existing local data
 dfs = []
 
 if os.path.exists(ORIG_CSV):
@@ -65,7 +62,7 @@ if os.path.exists(NEWS_CSV):
         dfs.append(df_news)
         print(f"[local] newsapi_classified.csv  : {len(df_news):>6} rows")
 
-# ─── 2. Twitter Financial News Sentiment ──────────────────────────────────────
+# 2. Twitter Financial News Sentiment
 print("\n[HF] Loading zeroshot/twitter-financial-news-sentiment …")
 try:
     tw = load_dataset("zeroshot/twitter-financial-news-sentiment", trust_remote_code=True)
@@ -84,14 +81,13 @@ try:
 except Exception as e:
     print(f"[HF]   twitter-financial-news FAILED: {e}")
 
-# ─── 3. FinGPT Sentiment Classification ──────────────────────────────────────
+# 3. FinGPT Sentiment Classification
 print("[HF] Loading FinGPT/fingpt-sentiment-cls …")
 try:
     fg = load_dataset("FinGPT/fingpt-sentiment-cls", trust_remote_code=True)
     fg_rows = []
     for split in fg.values():
         for row in split:
-            # FinGPT uses instruction/input/output columns
             text  = (row.get("input") or row.get("text") or row.get("sentence") or "").strip()
             label = (row.get("output") or row.get("answer") or row.get("label") or "").strip()
             sent  = normalise_label(label)
@@ -103,10 +99,9 @@ try:
 except Exception as e:
     print(f"[HF]   fingpt-sentiment-cls FAILED: {e}")
 
-# ─── 4. Financial PhraseBank ──────────────────────────────────────────────────
+# 4. Financial PhraseBank 
 print("[HF] Loading takala/financial_phrasebank …")
 try:
-    # Use the "sentences_allagree" subset for highest quality
     pb = load_dataset("takala/financial_phrasebank", "sentences_allagree",
                       trust_remote_code=True)
     pb_rows = []
@@ -123,21 +118,20 @@ try:
 except Exception as e:
     print(f"[HF]   financial_phrasebank FAILED: {e}")
 
-# ─── Merge & Deduplicate ──────────────────────────────────────────────────────
+# Merge & Deduplicate
 print("\nMerging datasets …")
 df_all = pd.concat(dfs, ignore_index=True)
 df_all["text"] = df_all["text"].astype(str).str.strip()
 df_all.drop_duplicates(subset="text", inplace=True)
 df_all = df_all[df_all["sentiment"].isin(VALID_LABELS)].reset_index(drop=True)
 
-# ─── Save ─────────────────────────────────────────────────────────────────────
+# Save
 df_all.to_csv(OUTPUT_CSV, index=False)
 
-print(f"\n{'='*50}")
-print(f"✅ Saved → {OUTPUT_CSV}")
-print(f"   Total rows : {len(df_all):,}")
-print(f"\n   Class distribution:")
+print(f"Saved → {OUTPUT_CSV}")
+print(f"Total rows : {len(df_all):,}")
+print(f"\nClass distribution:")
 for lbl, cnt in df_all["sentiment"].value_counts().items():
     pct = cnt / len(df_all) * 100
     print(f"     {lbl:<10}: {cnt:>6,}  ({pct:.1f}%)")
-print(f"{'='*50}")
+
